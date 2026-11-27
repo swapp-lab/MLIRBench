@@ -1,0 +1,43 @@
+{
+  "title": "MLIRBench: CGO 2027 Artifact Evaluation Release (v1.0.0)",
+  "resource_type": "software",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Maganti, Pranava Sai"
+    },
+    {
+      "name": "Peddireddy, Meghasyam"
+    },
+    {
+      "name": "Hossain, Muzakker"
+    },
+    {
+      "name": "Gao, Kaining"
+    },
+    {
+      "name": "Ahmed, Farhan"
+    },
+    {
+      "name": "Jannesari, Ali"
+    }
+  ],
+  "license": "Apache-2.0",
+  "dataset_license": "CC-BY-4.0",
+  "paper": "https://arxiv.org/abs/2611.14881",
+  "conference": "2027 IEEE/ACM International Symposium on Code Generation and Optimization (CGO 2027)",
+  "keywords": [
+    "MLIR",
+    "Compiler Optimization",
+    "Large Language Models",
+    "Semantic Reasoning",
+    "Artifact Evaluation",
+    "Compiler Benchmarks",
+    "Program Analysis",
+    "Reproducibility"
+  ],
+  "related_software": "https://github.com/swapp-lab/MLIRBench",
+  "publication_status": "LOCAL_PROPOSAL_NOT_PUBLISHED",
+  "previous_software_record": "https://zenodo.org/records/24309675",
+  "dataset_record": "https://zenodo.org/records/24237192"
+}
