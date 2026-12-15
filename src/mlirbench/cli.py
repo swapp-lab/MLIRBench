@@ -211,7 +211,7 @@ def main(argv=None):
     if args.command == 'readiness':
         from .ae import readiness
         report = readiness(ROOT, args.results)
-        print(json.dumps(report, indent=2)); return 0 if report['status'] == 'READY_FOR_SUBMISSION_REVIEW' else 2
+        print(json.dumps(report, indent=2)); return 0 if report['status'] == 'OFFLINE_REPRODUCTION_READY' else 2
     if args.command == 'dataset-info':
         rows = load(args.dataset)
         print(json.dumps({'records': len(rows), 'sha256': hashlib.sha256(args.dataset.read_bytes()).hexdigest(),
@@ -221,7 +221,9 @@ def main(argv=None):
     if args.command == 'score-recorded':
         from .evaluation.recorded import summarize
         path = ROOT / 'data/processed/MLIRBench/evaluation/evaluation.jsonl'
-        report = summarize(load(DATASET), load(path))
+        reasoning = ROOT / 'data/processed/MLIRBench/reasoning/reasoning.jsonl'
+        report = summarize(load(DATASET), load(path), load(reasoning))
+        report['reasoning_sha256'] = hashlib.sha256(reasoning.read_bytes()).hexdigest()
         report['master_sha256'] = hashlib.sha256(DATASET.read_bytes()).hexdigest()
         report['evaluation_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
         print(json.dumps(report, indent=2, allow_nan=False)); return 0

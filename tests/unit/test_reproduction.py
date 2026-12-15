@@ -91,6 +91,6 @@ class Readiness(unittest.TestCase):
             results = root/'results'; results.mkdir()
             (results/'tests.json').write_text(json.dumps({'passed':True,'tests_run':100,'skipped':0}))
             report = readiness(root, results)
-            self.assertEqual(report['status'], 'NOT_SUBMISSION_READY')
+            self.assertEqual(report['status'], 'OFFLINE_REPRODUCTION_INCOMPLETE')
             self.assertTrue(any(g['id']=='historical_labels' and g['status']=='OPEN' for g in report['gates']))
             self.assertTrue(any(g['id']=='automated_tests' and g['status']=='FAIL' for g in report['gates']))

@@ -9,6 +9,7 @@ COPY requirements /app/requirements
 COPY optional/live_pipeline /app/optional/live_pipeline
 COPY src /app/src
 COPY tools /app/tools
+COPY release_tools /app/release_tools
 COPY tests /app/tests
 COPY experiments /app/experiments
 COPY docs /app/docs

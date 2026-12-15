@@ -41,7 +41,10 @@ def verify(manifest):
             raise ValueError('Duplicate manifest entry: ' + name)
         path = safe_path(name)
         if not path.is_file() or digest(path) != expected:
-            raise ValueError('Missing or changed file: ' + name)
+            raise ValueError('Missing or changed file: ' + name +
+                             '. Use a matching unmodified release. For reviewed source edits, '
+                             'refresh_source_manifest.py --write checks frozen inputs before '
+                             'refreshing source checksums; rebuild the Docker image separately.')
         entries[name] = expected
     if not entries:
         raise ValueError('Empty manifest: ' + str(manifest))
@@ -115,9 +118,16 @@ def main():
     current = json.loads((ROOT / 'experiments/release_invariants.json').read_text())
     catalog = 'optional/live_pipeline/agents/mutation_agent/requirements/linalg.json'
     historical['frozen_inputs'][catalog] = digest(ROOT / catalog)
+    correction_path = ROOT / 'release/scoring-correction.json'
+    if correction_path.exists():
+        correction = json.loads(correction_path.read_text())
+        for name, change in correction['recomputed_outputs'].items():
+            if historical['recomputed_outputs'].get(name) != change['before']:
+                raise ValueError('Scoring correction does not match the historical baseline: ' + name)
+            historical['recomputed_outputs'][name] = change['after']
     if current != historical:
-        raise ValueError('Preservation baseline differs beyond the authorized catalog identity')
-    print('Preservation baseline: PASS (only authorized optional catalog hash differs; all 64 expectations retained)')
+        raise ValueError('Preservation baseline differs beyond the documented catalog/scoring corrections')
+    print('Preservation baseline: PASS (frozen inputs retained; documented output corrections checked)')
     if args.source_only:
         print('Source-only verification: PASS; complete distribution not assessed.')
         return

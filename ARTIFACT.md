@@ -12,6 +12,24 @@ This verifies frozen input hashes, runs unit/integration tests, reconstructs the
 
 Generated artifacts are written to ../MLIRBench-AE-runs, outside the code repository. Set AE_OUTPUT_ROOT to change that host folder. /results in commands maps to that folder. Every run requires a new output directory; prior results are never overwritten. Successful prerequisites are checkpointed, and completed fresh cases are saved individually. Use the explicit continuation command below to recover a stopped fresh stage without repeating its committed cases. No console-log files are created.
 
+## Common tasks: commands and output paths
+
+Run commands from this checkout. Host outputs default to `../MLIRBench-AE-runs`; `/results/NAME` maps to `../MLIRBench-AE-runs/NAME`. Choose a new NAME on each run.
+
+For an edited checkout, build its matching image once with `AE_IMAGE_SOURCE=build ./ae.sh quickstart --output /results/edited-quickstart`, then use `export AE_IMAGE_SOURCE=local` for the commands below. The published image is for the matching unmodified release. Image/source identity checks stay enabled.
+
+| Task | Exact command | Output under the host results folder |
+|---|---|---|
+| Offline quickstart | `./ae.sh quickstart --output /results/quickstart` | `quickstart/START_HERE.md`, `quickstart/readiness.json`, `quickstart/pipeline/metrics/models.csv` |
+| Full archived model/label replay | `./ae.sh pipeline --all --output /results/full-replay` | `full-replay/REPORT.md`, `full-replay/judge.jsonl`, `full-replay/metrics/models.csv`, `full-replay/metrics/paper_comparison.json` |
+| Two pairs, one model | `./ae.sh pipeline --id seed1_linalg_prog1_L1_R1 --id torch_seed1_prog10_T1_R1 --model gpt-oss-120b --output /results/two-pairs` | `two-pairs/REPORT.md`, `two-pairs/metrics/summary.json` (subset metrics) |
+| Reviewer A's missing-prediction case | `./ae.sh pipeline --id torch_seed3_prog30_T5_R4 --model gpt-oss-120b --output /results/missing-prediction` | `missing-prediction/reasoning.jsonl`, `missing-prediction/judge.jsonl` (null prediction; zero hard-label credit) |
+| Downstream saved-prediction replay | `./ae.sh reproduce-downstream --output /results/downstream` | `downstream/REPORT.md`, `downstream/summary.json`, `downstream/dt1_metrics.csv`, `downstream/dt2_metrics.csv` |
+| Full saved-witness label replay (30 reviewed cases) | `./ae.sh review-labels --fresh --all --repeats 10 --output /results/label-replay` | `label-replay/REPORT.md`, `label-replay/summary.json`, per-program validation files |
+| Full published-label audit (1,768 pairs) | `./ae.sh audit-provenance --all --output /results/label-audit` | `label-audit/REPORT.md`, `label-audit/summary.json`, `label-audit/canonical_audit.jsonl` |
+
+These commands make no paid API calls. The 30-case witness replay and the full dataset audit are different tasks. Full audits take longer than the quickstart. Finite execution tests do not prove universal equivalence.
+
 ## Reproduce one stage at a time
 
 ```bash
@@ -24,7 +42,9 @@ Generated artifacts are written to ../MLIRBench-AE-runs, outside the code reposi
 
 Replay is the default. A requested stage loads or replays its prerequisites and writes a self-contained stage checkpoint. Use --id PROGRAM_ID and --model MODEL_KEY to select a subset. Subset results are clearly marked and are not presented as complete paper tables.
 
-Mutation replay restores the published pairs and mutation metadata. Execution replay restores archived observations, rather than claiming a new compiler run. Reasoning replay restores the actual saved model answers. Judge replay retains saved subjective result/explanation ratings and recalculates correctness and weighting. Missing observations are disclosed. Missing judge observations are recomputed from the selected reasoning records without a matching judge record, including metrics resumes and ID/model subsets. Stored counts from older runs are not trusted. An explicitly unscored judge record is retained as an observation, rather than counted as missing. Raw null predictions retain their original values alongside the historical failure-to-ERROR normalization. Recomputed and archived total scores remain side by side.
+Mutation replay restores the published pairs and mutation metadata. Execution replay restores archived observations, rather than claiming a new compiler run. Reasoning replay restores the actual saved model answers. Judge replay retains saved subjective result/explanation ratings and recalculates correctness and weighting. Missing observations are disclosed. Missing judge observations are recomputed from the selected reasoning records without a matching judge record, including metrics resumes and ID/model subsets. Stored counts from older runs are not trusted. An explicitly unscored judge record is retained as an observation, rather than counted as missing. Missing or invalid raw predictions receive zero hard-label credit under Section 3.4; null is never converted to ERROR. Recomputed and archived total scores remain side by side.
+
+Reviewer A identified `gpt-oss-120b / torch_seed3_prog30_T5_R4`: its raw prediction is null, while the historical evaluation records ERROR. Replay now gives zero hard-label credit. Saved subjective ratings remain archived observations; the recomputed total is 33.33 instead of 66.67. Published records and manuscript reference values remain unchanged. The exact resulting model-level differences and preservation-baseline updates are recorded in `release/scoring-correction.json`.
 
 The total score is 100/3 × (label correctness + result_accuracy/10 + explanation_rating/4). The archived scoring fields can have finite precision; the new totals preserve their raw arithmetic and disclose differences. The existing author-defined Table 4 agreement policy remains at 0.15 points on a 0–100 scale, requiring all 45 cells and unchanged model/level orderings. Other checks retain their criteria. This is not an AE badge decision or an execution-output tolerance.
 
@@ -193,7 +213,13 @@ See [release scope](docs/release-scope.md) for the author-excluded judging ablat
 
 ## Consolidated independent evidence
 
-Quickstart readiness describes its own run. Later compiler experiments and external native CI evidence are assessed by `release-readiness`, using a checksum-pinned evidence index. See [release evidence](docs/release-evidence.md). The consolidated report credits complete verified experiments; it does not certify semantic labels or replace the original per-run reports.
+Quickstart reports `OFFLINE_REPRODUCTION_READY` only when its required data, compiler, test, replay, metric and preservation checks pass. Failures produce `OFFLINE_REPRODUCTION_INCOMPLETE` and a nonzero exit status. GPU checkpoint evaluation, full-corpus compiler experiments, historical label provenance and release-wide build/platform evidence remain explicit followups in `readiness.json`; they do not block a successful offline run. This status describes reproducibility of the packaged observations, not certification of every paper conclusion.
+
+Fresh GPU inference and full-corpus backend experiments are necessary to independently validate the corresponding downstream claims. They are not prerequisites for recomputing the released benchmark scores or downstream metrics from saved predictions. Historical semantic-label limitations can affect claims about true program equivalence and correctness: matching archived numbers alone does not resolve that uncertainty. See the 30-case review and unsupported-domain limitations in [label dispositions](docs/label-dispositions.md); no replacement labels or numerical impact of wholesale relabeling is claimed.
+
+Later compiler experiments and external native CI evidence are assessed by `release-readiness`, using a checksum-pinned evidence index. That broader assessment can still report `NOT_SUBMISSION_READY` while scientific evidence is outstanding. See [release evidence](docs/release-evidence.md).
+
+After reviewed source edits, run `python3 release_tools/refresh_source_manifest.py --write` and `python3 release_tools/verify_distribution.py --source-only`. The refresh refuses changed frozen scientific inputs. Rebuild the Docker image after any source/configuration change; a checksum refresh cannot make an older image contain new code. Full-distribution verification additionally requires the complete release archive, its matching image export and supplemental assets.
 
 ## Documented label-conflict dispositions
 

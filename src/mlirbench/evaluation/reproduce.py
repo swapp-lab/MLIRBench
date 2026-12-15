@@ -132,9 +132,11 @@ def summarize(master_rows, evaluation_rows):
 
                     target.append(entry)
         for label in ('EQUIV', 'DIVERGE', 'ERROR'):
-            for predicted in ('EQUIV', 'DIVERGE', 'ERROR'):
+            for predicted in ('EQUIV', 'DIVERGE', 'ERROR', 'INVALID_OR_MISSING'):
                 confusion.append({'model': model, 'ground_truth': label, 'prediction': predicted,
-                                  'count': sum(r['ground_truth_label'] == label and r['predicted_label'] == predicted for r in available)})
+                                  'count': sum(r['ground_truth_label'] == label and
+                                      (r['predicted_label'] == predicted if predicted != 'INVALID_OR_MISSING'
+                                       else r['predicted_label'] not in LABELS.values()) for r in available)})
     sources = {(r['seed'], int(re.search(r'_prog(\d+)', r['program_id'])[1])) for r in master.values()}
     dataset = {'pairs': len(master), 'source_programs': len(sources),
                'dialects': dict(Counter(r['dialect'] for r in master.values())),

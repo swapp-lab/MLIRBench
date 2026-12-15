@@ -109,7 +109,7 @@ class NumericAgreement(unittest.TestCase):
             self.assertEqual(gates['paper_metric_agreement']['status'], 'PASS')
             self.assertEqual(gates['archived_model_metrics']['status'], 'PASS')
             self.assertEqual(gates['historical_labels']['status'], 'OPEN')
-            self.assertEqual(report['status'], 'NOT_SUBMISSION_READY')
+            self.assertEqual(report['status'], 'OFFLINE_REPRODUCTION_INCOMPLETE')
             policy_path.write_text(json.dumps({**self.policy, 'absolute_score_tolerance': '0.14'}))
             gates = {g['id']: g for g in readiness(root, output)['gates']}
             self.assertEqual(gates['paper_metric_agreement']['status'], 'REVIEW_REQUIRED')

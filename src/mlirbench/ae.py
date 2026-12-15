@@ -51,7 +51,7 @@ def check_environment():
 
 def source_fingerprint(root):
     from .evaluation.reproduce import sha256
-    files = sorted(p for folder in ('src', 'tests', 'tools', 'experiments', 'optional/live_pipeline') for p in (root / folder).rglob('*')
+    files = sorted(p for folder in ('src', 'tests', 'tools', 'release_tools', 'experiments', 'optional/live_pipeline') for p in (root / folder).rglob('*')
                    if p.is_file() and p.suffix in ('.py', '.json') and '__pycache__' not in p.parts)
     files += [root / name for name in ('Dockerfile', 'ae.sh', 'requirements/core.txt', 'requirements/live.txt', 'requirements/backend.txt', 'requirements/runtime-lock.txt') if (root / name).is_file()]
     return hashlib.sha256(json.dumps({str(p.relative_to(root)): sha256(p) for p in files}, sort_keys=True).encode()).hexdigest()
@@ -173,6 +173,8 @@ def readiness(root, results):
             pipeline_passed = False
         gates.append({'id':'pipeline_replay','status':'PASS' if pipeline_passed else 'REVIEW_REQUIRED',
                       'reason':'Verified archived stage chain and independently recalculated score totals and paper metrics.'})
+    else:
+        gates.append({'id': 'pipeline_replay', 'status': 'NOT_RUN'})
     provenance = results / 'execution_provenance/summary.json'
     if provenance.exists():
         record = json.loads(provenance.read_text())
@@ -219,8 +221,18 @@ def readiness(root, results):
                           'required':False,'reason':claim['remaining']})
         elif claim['status'] != 'verified':
             gates.append({'id': claim['id'], 'status': 'OPEN', 'reason': claim['remaining']})
-    return {'status': 'READY_FOR_SUBMISSION_REVIEW' if all(g['status'] == 'PASS' for g in gates if g.get('required',True)) else 'NOT_SUBMISSION_READY',
-            'scope': 'single_run', 'gates': gates, 'note': 'This report describes one run; use release-readiness to verify linked independent compiler and CI evidence. Passing container tests does not establish paper-result or label validity.'}
+    # A reviewer run can establish offline functionality without rerunning every
+    # historical scientific experiment or supplying evidence from both CPU hosts.
+    release_only = {'execution_label_provenance', 'gpu_checkpoint_evaluation',
+                    'native_amd64', 'dependency_freeze', 'compiler_backend_experiments'}
+    for gate in gates:
+        if gate['id'] in release_only:
+            gate.update(required=False, scope='release_or_scientific_followup')
+    passed = all(g['status'] == 'PASS' for g in gates if g.get('required', True))
+    return {'status': 'OFFLINE_REPRODUCTION_READY' if passed else 'OFFLINE_REPRODUCTION_INCOMPLETE',
+            'scope': 'offline_reproduction', 'gates': gates,
+            'release_followups': [g['id'] for g in gates if g.get('required') is False and g['status'] != 'PASS'],
+            'note': 'Required gates assess this offline run. Release-wide and scientific followups remain explicit; use release-readiness for independent compiler and CI evidence. Offline success does not certify historical semantic labels or fresh GPU inference.'}
 
 
 def quickstart(root, output):
@@ -255,7 +267,7 @@ def quickstart(root, output):
     report = readiness(root,output)
     report['seconds'] = round(time.monotonic()-start,3)
     save(output/'readiness.json',report)
-    passed = environment['passed'] and tests['passed'] and preservation['passed'] and compiler['passed'] and all(r['execution_labels']=={'EQUIV':1} for r in cpu.values())
+    passed = report['status'] == 'OFFLINE_REPRODUCTION_READY'
     lines = ['# MLIRBench reviewer reproduction','',
              '**'+('Reproduction workflow completed' if passed else 'Functional checks failed')+'**','',
              'No paid model calls were made. Published program pairs, execution observations, model responses and subjective judge ratings were replayed. Objective label correctness, weighted score totals and aggregate paper metrics were recomputed from those records.','',
@@ -268,5 +280,7 @@ def quickstart(root, output):
              'Use pipeline --stage mutation|execution|reasoning|judge|metrics for individual stages. Replay is the default. Fresh execution costs no API fees; fresh model stages require explicit opt-in and configured credentials.','']
     (output/'START_HERE.md').write_text('\n'.join(lines))
     print(json.dumps({'workflow_completed':passed,'paper_metrics':pipeline['metrics'],
-                      'submission_readiness':report['status'],'read_first':str(output/'START_HERE.md')},indent=2))
+                      'offline_reproduction':report['status'],
+                      'release_followups':report['release_followups'],
+                      'read_first':str(output/'START_HERE.md')},indent=2))
     return 0 if passed else 1

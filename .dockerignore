@@ -19,7 +19,6 @@ evidence
 
 assets
 release
-release_tools
 docker
 MANIFEST.sha256
 **/._*

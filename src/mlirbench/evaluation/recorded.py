@@ -3,10 +3,18 @@ from collections import defaultdict
 import math
 
 
-def summarize(master, evaluations):
+def summarize(master, evaluations, reasoning=None):
     labels = {'True': 'DIVERGE', 'False': 'EQUIV', 'N/A': 'ERROR'}
     published = {r['program_id']: labels[str(r['judge__outputs_diverge'])] for r in master}
     grouped = defaultdict(dict)
+    predictions = None
+    if reasoning is not None:
+        predictions = {}
+        for row in reasoning:
+            key = (row['program_id'], row['model_key'])
+            if key in predictions:
+                raise ValueError(f'Duplicate reasoning prediction: {key}')
+            predictions[key] = row.get('predicted_label')
     for r in evaluations:
         pid, model = r['program_id'], r['evaluated_model']
         if pid not in published: raise ValueError(f'Evaluation ID absent from master: {pid}')
@@ -17,7 +25,9 @@ def summarize(master, evaluations):
         recorded_matches, published_matches, total_score = 0, 0, 0.
         disagreements = []
         for pid, r in rows.items():
-            predicted, ground = r.get('predicted_label'), r.get('ground_truth_label')
+            predicted = (predictions.get((pid, model)) if predictions is not None
+                         else r.get('predicted_label'))
+            ground = r.get('ground_truth_label')
             recorded_matches += predicted == ground and predicted in {'EQUIV', 'DIVERGE', 'ERROR'}
             published_matches += predicted == published[pid]
             if ground != published[pid]: disagreements.append(pid)

@@ -17,12 +17,12 @@ def rows(path):
 
 
 def score_components(predicted, ground, result, explanation):
-    if predicted not in LABELS.values() or ground not in LABELS.values():
+    if ground not in LABELS.values():
         raise ValueError('Unscorable label; unsupported cases cannot receive an invented score')
     result, explanation = float(result), float(explanation)
     if not (math.isfinite(result) and 0 <= result <= 10 and math.isfinite(explanation) and 0 <= explanation <= 4):
         raise ValueError('Invalid judge component score')
-    hard = int(predicted == ground)
+    hard = int(predicted in LABELS.values() and predicted == ground)
     # Same floating-point order as the original judge; retain the unrounded total too.
     total = hard/3*100 + result/10/3*100 + explanation/4/3*100
     return {'ground_truth_label':ground,'predicted_label':predicted,
@@ -158,6 +158,10 @@ def _run_pipeline(root, output, *, stage='all', mode='replay', ids=None, models=
     if input_run:
         inherited,input_manifest = load_run(input_run)
         if 'mutation' not in inherited and not resume_incomplete: raise ValueError('Input run has no mutation stage')
+        if any('failure-to-ERROR' in r['data'].get('normalization', '')
+               for r in inherited.get('reasoning', [])):
+            raise ValueError('Legacy null-to-ERROR checkpoint: replay reasoning and judge '
+                             'from the original responses into a new output directory.')
     old_plan, old_cases = None, None
     if resume_incomplete:
         from .case_journal import read_plan, load_journal
@@ -327,9 +331,6 @@ def _run_pipeline(root, output, *, stage='all', mode='replay', ids=None, models=
                     parent = by_id[pid]; require_replay_parent(parent)
                     if pair_digest(item) != pair_digest(pairs[pid]): raise ValueError('Archived response belongs to a different program pair')
                     payload = {k:v for k,v in item.items() if k not in ('input_mlir','mutated_mlir','judge__outputs_diverge','judge__semantic_explanation')}
-                    if payload.get('predicted_label') is None:
-                        payload.update(archived_predicted_label=None,predicted_label='ERROR',
-                                       normalization='original _row_for_model failure-to-ERROR rule; raw null preserved')
                     values.append(record(name,pairs[pid],payload,mode='replay',parents=[parent['record_sha256']],source={**origin(data/VIEWS[1]),'row_sha256':digest(item)},model=model))
             if not values: raise ValueError('No reasoning records for the requested IDs/models')
             artifacts[name] = values
@@ -346,9 +347,11 @@ def _run_pipeline(root, output, *, stage='all', mode='replay', ids=None, models=
                     raw = archived.get((pid,model))
                     if raw is None:
                         continue
-                    if raw['predicted_label'] != prediction['data']['predicted_label'] or raw['ground_truth_label'] != execution['data']['ground_truth_label']:
+                    predicted = prediction['data'].get('predicted_label')
+                    legacy_failure = predicted not in LABELS.values() and raw['predicted_label'] == 'ERROR'
+                    if (raw['predicted_label'] != predicted and not legacy_failure) or raw['ground_truth_label'] != execution['data']['ground_truth_label']:
                         raise ValueError(f'Archived judge label does not match its selected parents: {pid}/{model}')
-                    payload = score_components(raw['predicted_label'],raw['ground_truth_label'],raw['result_accuracy'],raw['explanation_rating'])
+                    payload = score_components(predicted,raw['ground_truth_label'],raw['result_accuracy'],raw['explanation_rating'])
                     payload.update(program_id=pid,evaluated_model=model,verdict=raw['verdict'],
                                    archived_total_score=raw['total_score'],archived_score_record=raw,
                                    score_delta=round(payload['total_score']-float(raw['total_score']),8),
@@ -395,8 +398,7 @@ def _run_pipeline(root, output, *, stage='all', mode='replay', ids=None, models=
             description = 'Reuse verified prior-stage output; no new stage call'
         lines.append(f'| {name} | {len(values)} | {modes} | {description} |')
     lines += ['', 'Each record retains source identities and selected parent hashes. Archive replay reconstructs the published record chain; it does not prove the unavailable historical runtime inputs. Published data and expected paper values are unchanged.','']
-    if manifest['reasoning_null_to_error_normalizations']:
-        lines += [f"Original failure-to-ERROR rule applied to {manifest['reasoning_null_to_error_normalizations']} archived null predictions. Raw null values and the normalization are retained explicitly in the reasoning records; published files are unchanged.",'']
+    lines += ['Missing or invalid raw predictions receive zero hard-label credit (Section 3.4). No null-to-ERROR conversion is applied. Historical judge records and their original totals remain attached for comparison.', '']
     if 'judge' in artifacts:
         deltas = Counter(str(r['data'].get('score_delta',0)) for r in artifacts['judge'])
         lines += ['Saved subjective judge ratings are replayed, not regenerated. Total scores are calculated from components rather than copied from the paper. Archived totals are retained alongside the recomputed totals.', '',

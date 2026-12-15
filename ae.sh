@@ -111,7 +111,9 @@ if [[ "$AE_IMAGE_SOURCE" == pull || "$AE_IMAGE_SOURCE" == local ]]; then
   AE_SOURCE_ID="$(python3 "$AE_ROOT/tools/release/source_identity.py")"
   AE_IMAGE_SOURCE_ID="$(docker image inspect ${AE_INSPECT_PLATFORM[@]+"${AE_INSPECT_PLATFORM[@]}"} --format '{{index .Config.Labels "org.mlirbench.source-fingerprint"}}' "$AE_IMAGE")"
   if [[ "$AE_IMAGE_SOURCE_ID" != "$AE_SOURCE_ID" ]]; then
-    echo "Selected image does not match this checkout. Use the matching release or AE_IMAGE_SOURCE=build." >&2
+    echo "Selected image does not match this checkout; source/image checks remain enforced." >&2
+    echo "For this edited checkout, rebuild once: AE_IMAGE_SOURCE=build ./ae.sh quickstart" >&2
+    echo "Then reuse that image: AE_IMAGE_SOURCE=local ./ae.sh <command>" >&2
     exit 1
   fi
 fi
