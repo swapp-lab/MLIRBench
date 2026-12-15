@@ -1,8 +1,8 @@
 # Reproduction map
 
-Use `./ae.sh quickstart` for the required no-cost reviewer workflow. Alternatively, verify and load the complete archive's Docker image and use the local-mode command in [README.md](README.md). Each invocation starts one container; experiment networking is disabled by default.
+First verify/load the complete archive image and export AE_IMAGE_SOURCE=local and AE_IMAGE=ghcr.io/swapp-lab/mlirbench-ae:1.0.1 as in [README.md](README.md). Then use `./ae.sh quickstart` for the required no-cost reviewer workflow. Each invocation starts one container; experiment networking is disabled by default.
 
-Published benchmark data, archived reasoning records, labels, scoring formulas and numerical policies are preserved. The optional mutation catalog excludes unused Linalg `L2_R2`. Optional live changes are separate from archived reproduction; no paid provider availability is established.
+Published benchmark data, archived reasoning records, reference labels and numerical policies are preserved; the missing-prediction implementation correction is documented in release/scoring-correction.json. The optional mutation catalog excludes unused Linalg `L2_R2`. Optional live changes are separate from archived reproduction; no paid provider availability is established.
 
 | What is checked | Command | Main evidence |
 |---|---|---|

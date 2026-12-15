@@ -1,51 +1,9 @@
-# MLIRBench v1.0.0 distribution
+# MLIRBench v1.0.1 downloads
 
-## Canonical release identity
+The complete offline distribution is MLIRBench-CGO2027-AE-v1.0.1.tar.gz plus its .sha256 sidecar. Obtain both from the new version of the existing MLIRBench Zenodo record. Follow README.md to verify, extract, check the complete distribution, load the image and run offline.
 
-- Repository: https://github.com/swapp-lab/MLIRBench
-- Version: 1.0.0
-- Release tag: v1.0.0
-- Container: `ghcr.io/swapp-lab/mlirbench-ae:1.0.0`
+The functional correction baseline is https://github.com/swapp-lab/MLIRBench/commit/b5faa1c6c15a66129a5736f523524a90c83c4aae . Version 1.0.1 adds packaging, version and documentation changes; complete source and provenance are included in this archive. A public v1.0.1 Git tag and registry image are not asserted to exist until separately published.
 
-The version-specific release record is the authoritative
-location for approved download references, checksums
-and release validation evidence.
+The archive image is loaded locally as ghcr.io/swapp-lab/mlirbench-ae:1.0.1. Set AE_IMAGE_SOURCE=local after loading it. The older v1.0.0 image does not match the updated source. GitHub-generated source archives do not substitute for this complete offline distribution.
 
-These identifiers describe the canonical release
-organization and do not independently establish
-public availability.
-
-## Complete offline distribution
-
-The distribution consists of two files:
-
-- `MLIRBench-CGO2027-AE-v1.0.0.tar.gz`
-- `MLIRBench-CGO2027-AE-v1.0.0.tar.gz.sha256`
-
-The archive contains exactly one top-level directory:
-
-`MLIRBench-CGO2027-AE-v1.0.0/`
-
-Automatic GitHub source ZIP and tar.gz downloads do
-not include the complete offline reviewer distribution.
-
-## Verify and reproduce
-
-Follow the checksum verification, extraction,
-distribution verification, image loading and
-offline quickstart commands in [README.md](README.md).
-
-The archive checksum, internal manifest and exported
-container inventory must correspond to the actual
-distributed bytes.
-
-## Historical releases
-
-Historical rc5 and rc6 archives, images, checksums
-and evidence retain their original identities.
-
-They must not be renamed, overwritten or represented
-as v1.0.0 distribution bytes.
-
-See [ZENODO.md](ZENODO.md) for archival publication
-information.
+Previous version DOI: 10.5281/zenodo.24597202. Concept DOI: 10.5281/zenodo.24309674. Preserve all historical releases and their identities.

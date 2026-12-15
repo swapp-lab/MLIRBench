@@ -1,89 +1,17 @@
-# MLIRBench reproducibility status
+# MLIRBench v1.0.1 reproducibility status
 
-## Scope
+## Required offline workflow
 
-MLIRBench v1.0.0 provides archived scientific inputs,
-independent metric recomputation, deterministic
-compiler/runtime checks, downstream prediction replay
-and an offline reviewer workflow.
+The complete archive provides frozen inputs, both CPU image variants, archived stage replay, recomputed benchmark/downstream metrics, tests, preservation checks and representative fresh compiler execution. Required success is OFFLINE_REPRODUCTION_READY, not certification of every scientific claim.
 
-The required reviewer workflow does not depend on
-paid model inference or institutional computing services.
+## Version-specific evidence
 
-## Historical validation evidence
+Current package results are recorded in evidence/v1.0.1/ and summarized in FINAL_VALIDATION_REPORT.md. Native ARM64 and any emulated AMD64 runs must be distinguished. No native AMD64 result is inferred from emulation. Historical rc5/rc6/v1.0.0 reports and the independent b5faa1c reviewer-fix run are preserved separately and do not certify subsequently modified package bytes.
 
-Earlier audited candidates demonstrated native AMD64
-and ARM64 CI execution, packaged-image round-trip
-validation, offline quickstarts, preservation checks,
-paper comparisons, downstream replay and ARM64
-full-corpus compiler experiments.
+## Scientific followups
 
-The historical audit covered 1,768 program pairs and
-a 30-case disposition review.
+Historical runtime inputs/semantic-label provenance remain unproven; label conflicts and unsupported domains remain documented. Finite CPU equality does not establish universal equivalence. Archived replay is not fresh inference/training. Fresh GPU checkpoint evaluation, full compiler/backend experiments and dependency freezing remain separately scoped followups. The excluded judging ablation is not reproduced. No artifact badge is asserted.
 
-The prior rc6 hardening commit was:
+## Publication
 
-`a1f1f04bc4a8357bbf473060ca59fed670686f3a`
-
-Historical results do not certify subsequently
-modified source or newly packaged distribution bytes.
-
-See [FINAL_VALIDATION_REPORT.md](FINAL_VALIDATION_REPORT.md)
-for historical validation evidence.
-
-## Scientific limitations
-
-- Historical execution-label provenance remains
-  REVIEW_REQUIRED.
-- Original historical runtime inputs have not been
-  established.
-- Archived reasoning and judge replay is not fresh
-  model inference.
-- Fresh CPU execution does not establish universal
-  semantic equivalence.
-- Semantic-label conflicts remain documented.
-- Optional GPU checkpoint inference requires separate
-  experimental evidence.
-- Future OS package resolution is not asserted to be
-  permanently frozen.
-- Excluded judging-ablation experiments remain outside
-  the required reproduction scope.
-
-Engineering test success alone does not justify
-reclassifying NOT_SUBMISSION_READY.
-
-## Release-specific verification
-
-Actual validation of the final source, container and
-archive must be established through version-specific
-reports and checksums.
-
-See [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md)
-for the required validation, redistribution and
-publication gates.
-
-No artifact evaluation badge is asserted by this
-document.
-
-
-## Source and distribution integrity
-
-The source repository and the complete offline distribution
-are distinct deliverables.
-
-The source repository retains the scientific source and
-reference checksum manifests. The complete distribution
-manifest, exported container image and image inventory are
-generated during release packaging.
-
-Historical repair classifications and original-file
-checksums describe their respective historical snapshots,
-not the final v1.0.0 source tree.
-
-The versioned release metadata defines the canonical
-release identity. Actual publication status, immutable
-image digests, archive checksums and validation results
-are established by release-specific evidence.
-
-Canonical release identifiers do not establish that
-the corresponding public resources are available.
+This is a prepared new-version upload. Existing v1.0.0 files and its DOI remain unchanged. The new DOI is assigned by Zenodo upon publication; the canonical image name in the offline archive is a local load reference until separately published. Preserve original source/image identities when citing historical evidence.

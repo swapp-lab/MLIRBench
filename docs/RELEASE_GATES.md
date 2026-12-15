@@ -1,4 +1,4 @@
-# MLIRBench v1.0.0 release acceptance gates
+# MLIRBench v1.0.1 release acceptance gates
 
 This document defines the engineering,
 scientific and distribution acceptance gates for

@@ -25,3 +25,7 @@ Generated experiment outputs remain outside the extracted artifact. No labels, s
 ## Preservation baseline reconciliation
 
 The first real rc6 run passed all 214 tests, metrics and fresh CPU cases but correctly failed one of 64 preservation checks: `experiments/release_invariants.json` still pinned the original optional catalog. The original baseline is retained byte-for-byte as `release/rc5-release-invariants.json`. Only the catalog SHA-256 is updated in the active baseline; all scientific data and recomputed-output expectations remain identical. The distribution verifier independently enforces that this is the sole structural difference. No check, tolerance or expectation is removed; 64 checks remain. This is release-validation identity metadata, not a changed numerical or experimental policy. `release/baseline-reconciliation.json` records exact hashes and the zero published occurrences of the removed rule.
+
+## Version 1.0.1 packaging provenance
+
+Functional corrections start from b5faa1c6c15a66129a5736f523524a90c83c4aae. Version, citation, release documentation and image labels are updated consistently to 1.0.1. Frozen scientific input files, compiler/runtime dependencies and supplemental assets are preserved. The published v1.0.0 archive is independently identified through its Zenodo checksum; a local candidate is not silently treated as the published distribution. Historical image/CI evidence is not relabeled as new evidence. The scoring correction retains the previous derived-output expectations alongside the eleven corrected expectations.

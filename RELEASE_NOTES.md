@@ -1,7 +1,14 @@
-# v0.3.0rc6 local release candidate
+# MLIRBench v1.0.1 release notes
 
-Repairs source/image consistency, stale manifest/source-map metadata, missing supplemental assets and incorrect archive layout/checksum instructions found by the independent review. Uses a new immutable identity; public rc5 files and tags remain unchanged. Actual optional mutation request default now agrees with the already intended `gpt-5.5` preflight; no paid request has been made. The unused L2_R2 catalog correction is retained.
+This update packages the reviewer corrections from commit b5faa1c and retains all original scientific input bytes and supplemental resources.
 
-Scientific data, historical predictions/ratings, labels, downstream records, scoring formulas, numerical criteria and compiler/dependency versions remain unchanged. The frozen rc5 toolchain is used as the digest-pinned base for a real corrected source build. Manifests cover actual bytes; supplemental inventory/evidence are restored from verified originals. Complete packaging omits development files and includes the actual image and an outer SHA-256 sidecar.
+- Preserve raw missing/invalid predictions and award zero hard-label credit; reject legacy normalized checkpoints that would restore false credit.
+- Correct gpt-oss / torch_seed3_prog30_T5_R4: hard-label credit 1 -> 0; recomputed total 66.67 -> 33.33; preserved archived ratings.
+- Gpt-oss correct predictions 1383 -> 1382 / 1768, accuracy 78.2239819% -> 78.1674208%, mean aggregate 60.378060 -> 60.359202. Other model summaries and downstream tables are unchanged.
+- Distinguish OFFLINE_REPRODUCTION_READY from broader scientific and release-wide followups; do not claim the remaining experiments were completed.
+- Add concise commands and report paths, source-manifest checks, matching rebuilt images, and eight regression tests (236 total).
+- Version package, citation, image labels and distribution metadata consistently as 1.0.1. Preserve the complete supplemental inventory and historical evidence.
 
-This is not a publication announcement or an AE badge claim. See validation evidence for executed checks and remaining native AMD64/online gates.
+All 61 paper comparisons remain accepted under the unchanged policy: 39 exact, 22 within tolerance. All 76 downstream comparisons and 64 preservation checks remain required. The eleven intentional derived-output hash changes are explicitly documented against the retained historical baseline in release/scoring-correction.json.
+
+See FINAL_VALIDATION_REPORT.md and evidence/v1.0.1/ for actual validation scope. The independent reviewer-fix run predates the packaging-only version bump and remains identified separately. No paid model calls or new GPU/full-corpus scientific experiments are claimed. No earlier Zenodo record, GitHub release or image tag is overwritten.

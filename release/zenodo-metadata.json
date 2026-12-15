@@ -1,43 +1,102 @@
 {
-  "title": "MLIRBench: CGO 2027 Artifact Evaluation Release (v1.0.0)",
-  "resource_type": "software",
-  "version": "1.0.0",
-  "creators": [
-    {
-      "name": "Maganti, Pranava Sai"
+  "purpose": "Manual new-version metadata; not a REST API request payload. Preserve the existing record series and its creator/funding/license fields.",
+  "parent_record": "https://zenodo.org/records/24597202",
+  "concept_doi": "10.5281/zenodo.24309674",
+  "metadata": {
+    "title": "MLIRBench - A Benchmark and Dataset for Compiler and Hardware-Aware Reasoning",
+    "description": "<h2>MLIRBench v1.0.1: artifact-evaluation corrections</h2>\n<p>This version updates the v1.0.0 distribution in the existing MLIRBench Zenodo version series. It includes complete source, unchanged benchmark and downstream input bundles, both AMD64 and ARM64 offline container variants, the original supplemental assets, and version-specific validation evidence.</p>\n<h3>Changes from v1.0.0</h3>\n<ul><li>Missing or invalid raw predictions receive zero hard-label credit; null predictions are no longer converted to ERROR.</li><li>For gpt-oss-120b / torch_seed3_prog30_T5_R4, hard-label credit changes from 1 to 0 and the recomputed total changes from 66.67 to 33.33. Archived subjective judge ratings are preserved.</li><li>Gpt-oss accuracy changes from 78.2239819% to 78.1674208% (1,382 correct out of 1,768). Its mean aggregate score changes from 60.378060 to 60.359202. Other model summaries and downstream metric tables are unchanged.</li><li>Offline workflow status is distinguished from outstanding scientific and release-wide requirements.</li><li>Source checksums, matching image identities, concise commands, and output paths are included.</li></ul>\n<h3>Reproduction</h3>\n<p>Download the versioned archive and SHA-256 sidecar together. Verify the checksum, extract the archive, run the complete-distribution verifier, load its Docker image, and follow README.md. The packaged experiment runs offline and requires no model API keys. Supported CPU image architectures are AMD64 and ARM64; actual native/emulated validation scope is reported in the included version-specific evidence.</p>\n<p>The dataset remains 1,768 program pairs (888 Linalg, 880 Torch), 15,912 reasoning records, and 15,907 archived judge records. The numerical agreement policy is unchanged: 61 paper comparisons (39 exact, 22 within the existing Table 4 tolerance), 76 downstream comparisons, 13 split checks and 64 preservation checks. Exact final-package test counts and outcomes are recorded in the validation report.</p>\n<h3>Scope and limitations</h3>\n<p>Archived response/prediction replay is not fresh model inference or training. Representative fresh CPU execution does not prove universal equivalence. Historical semantic-label provenance, full-corpus compiler/backend experiments, fresh GPU checkpoint inference, dependency freezing and the excluded judge-reliability study retain their documented scope. Passing offline reproduction does not certify every scientific claim. Historical and independent reviewer-fix evidence is kept separate from new v1.0.1 package evidence.</p>\n<h3>Source and licensing</h3>\n<p>The functional correction baseline is <a href=\"https://github.com/swapp-lab/MLIRBench/commit/b5faa1c6c15a66129a5736f523524a90c83c4aae\">commit b5faa1c</a>; v1.0.1 adds version, documentation and distribution metadata changes. The archive contains the complete source and packaging provenance. Source code is Apache-2.0; author-licensed dataset materials are CC BY 4.0; third-party dependencies and supplemental assets retain their included terms. Qwen base weights are not distributed.</p>\n<p>Paper: <a href=\"https://arxiv.org/abs/2611.14881\">arXiv:2611.14881</a>. Repository: <a href=\"https://github.com/swapp-lab/MLIRBench\">swapp-lab/MLIRBench</a>. Previous version: <a href=\"https://doi.org/10.5281/zenodo.24597202\">v1.0.0</a>. All versions: <a href=\"https://doi.org/10.5281/zenodo.24309674\">concept DOI</a>.</p>",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Maganti, Pranava Sai",
+        "affiliation": "Iowa State University"
+      },
+      {
+        "name": "Peddireddy, Meghasyam",
+        "affiliation": "Iowa State University"
+      },
+      {
+        "name": "Hossain, Md. Muzakker",
+        "affiliation": "Iowa State University"
+      },
+      {
+        "name": "Gao, Kaining",
+        "affiliation": "Iowa State University"
+      },
+      {
+        "name": "Ahmed, Farhan",
+        "affiliation": "Iowa State University"
+      },
+      {
+        "name": "Jannesari, Ali",
+        "affiliation": "Iowa State University"
+      }
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "arXiv:2611.14881",
+        "relation": "isSupplementTo",
+        "resource_type": "publication-preprint",
+        "scheme": "arxiv"
+      }
+    ],
+    "version": "1.0.1",
+    "language": "eng",
+    "custom": {
+      "code:codeRepository": "https://github.com/swapp-lab/MLIRBench",
+      "code:programmingLanguage": [
+        {
+          "id": "python",
+          "title": {
+            "en": "Python"
+          }
+        },
+        {
+          "id": "mlir",
+          "title": {
+            "en": "MLIR"
+          }
+        }
+      ]
     },
-    {
-      "name": "Peddireddy, Meghasyam"
+    "resource_type": {
+      "title": "Software",
+      "type": "software"
     },
-    {
-      "name": "Hossain, Muzakker"
+    "license": {
+      "id": "cc-by-4.0"
     },
-    {
-      "name": "Gao, Kaining"
-    },
-    {
-      "name": "Ahmed, Farhan"
-    },
-    {
-      "name": "Jannesari, Ali"
-    }
-  ],
-  "license": "Apache-2.0",
-  "dataset_license": "CC-BY-4.0",
-  "paper": "https://arxiv.org/abs/2611.14881",
-  "conference": "2027 IEEE/ACM International Symposium on Code Generation and Optimization (CGO 2027)",
-  "keywords": [
-    "MLIR",
-    "Compiler Optimization",
-    "Large Language Models",
-    "Semantic Reasoning",
-    "Artifact Evaluation",
-    "Compiler Benchmarks",
-    "Program Analysis",
-    "Reproducibility"
-  ],
-  "related_software": "https://github.com/swapp-lab/MLIRBench",
-  "publication_status": "LOCAL_PROPOSAL_NOT_PUBLISHED",
-  "previous_software_record": "https://zenodo.org/records/24309675",
-  "dataset_record": "https://zenodo.org/records/24237192"
+    "grants": [
+      {
+        "code": "1726447",
+        "internal_id": "10.13039/100000001::1726447",
+        "funder": {
+          "name": "U.S. National Science Foundation",
+          "doi": "10.13039/100000001",
+          "acronym": "NSF"
+        },
+        "title": "MRI: Acquisition of a HPC System: Computing for Sustainability",
+        "program": "CISE/OAD"
+      },
+      {
+        "code": "2018594",
+        "internal_id": "10.13039/100000001::2018594",
+        "funder": {
+          "name": "U.S. National Science Foundation",
+          "doi": "10.13039/100000001",
+          "acronym": "NSF"
+        },
+        "title": "MRI: Acquisition of a Shared High-Performance Computing System for  Cyber-Enabled System Design",
+        "program": "CISE/OAD"
+      }
+    ],
+    "keywords": [
+      "MLIR",
+      "compiler benchmarks",
+      "large language models",
+      "semantic reasoning",
+      "artifact evaluation",
+      "reproducibility"
+    ]
+  }
 }

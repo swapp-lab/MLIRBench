@@ -2,9 +2,11 @@
 
 ## Default: no paid model calls
 
-For the locally assembled and validated v1.0.0 candidate, use the complete offline archive and the checksum, Docker load, and local-mode commands in [README.md](README.md). Docker Engine 29+ with containerd storage, host Python 3.10+, and at least 20 GB free disk are recommended. The candidate remains unpublished; the default online command requires approved publication and successful anonymous registry validation. Scientific inputs, numerical policies, and historical observations remain preserved. The root Dockerfile layers corrected source over the immutable original toolchain.
+Use the complete v1.0.1 archive and offline setup in [README.md](README.md). Host Python 3.11 or 3.12 and running Docker Engine/Desktop 29+ are recommended. Verify the complete archive, load its bundled two-platform image, then set these variables in your shell before the task commands below:
 
 ```bash
+export AE_IMAGE_SOURCE=local
+export AE_IMAGE=ghcr.io/swapp-lab/mlirbench-ae:1.0.1
 ./ae.sh quickstart
 ```
 
@@ -168,7 +170,7 @@ AE_PLATFORM=linux/arm64 ./ae.sh quickstart
 
 Selecting the opposite architecture uses emulation. The versioned publication workflow requires native ARM64 and AMD64 build-and-test runs, followed by fresh pulls and complete reviewer runs on both architectures. Per-version CI evidence identifies the tested source and image configurations. Both variants retain the same compiler/runtime pins and semantic compiler flags. CPU semantic checks are not performance benchmarks.
 
-The distribution uses one registry reference, `ghcr.io/swapp-lab/mlirbench-ae:1.0.0`. The intended registry index contains both platform variants; final native validation status is recorded separately, and historical rc5/rc6 tests do not establish v1.0.0 success. Reviewers run the same command on both CPU types; they do not select separate agent images or start supporting services. See [container publication](docs/container-publication.md).
+The distribution uses one registry reference, `ghcr.io/swapp-lab/mlirbench-ae:1.0.1`. The intended registry index contains both platform variants; final native validation status is recorded separately, and historical rc5/rc6 tests do not establish v1.0.0 success. Reviewers run the same command on both CPU types; they do not select separate agent images or start supporting services. See [container publication](docs/container-publication.md).
 
 ## Additional checks
 
@@ -187,9 +189,9 @@ The sole root Dockerfile packages the four-stage evaluation workflow, both diale
 
 After approved publication, the default launcher pulls the versioned reference. Both pull and local modes verify that the selected image source fingerprint matches the checkout. After a catalog or live-model configuration change, regenerate the fingerprint and rebuild the image; do not rely on a previously published image whose source differs. Use AE_IMAGE to pin the published index digest when an immutable binary reference is desired. Version publication refuses to replace an existing tag with different platform digests. The default does not require manually loading architecture-specific tar files.
 
-Restored rc5/rc6 CI evidence remains historical and is not attributed to v1.0.0. Separately, native AMD64 and ARM64 v1.0.0 CI build, export, reload, and offline execution evidence has been verified for the audited source and image candidate. Independent local ARM64 reviewer quickstarts have also passed. These results do not certify subsequently edited source or newly packaged bytes. Public online quickstart and anonymous registry-pull verification remain NOT TESTED until authorized publication. See [the publication guide](docs/container-publication.md).
+Historical rc5/rc6/v1.0.0 native CI remains historical. The independent reviewer-fix baseline and current v1.0.1 tests are recorded separately under evidence/. See FINAL_VALIDATION_REPORT.md for actual native/emulated architecture coverage. No native AMD64 pass is inferred from an emulated run, and no new registry publication is claimed.
 
-The planned complete distribution will include `docker/mlirbench-ae-v1.0.0-image.tar` after both native variants are built and exported. Follow README.md to verify and load it, then select `AE_IMAGE_SOURCE=local` with the matching v1.0.0 image tag. Local mode prevents registry access and now enforces the same source-fingerprint guard; the inventory identifies included architectures.
+The complete distribution includes `docker/mlirbench-ae-v1.0.1-image.tar`. Follow README.md to verify and load it, then use AE_IMAGE_SOURCE=local and the 1.0.1 tag. Local mode enforces source identity; the image inventory identifies both variants. A new public registry pull is not needed for offline reproduction.
 
 Quickstart also writes `preservation.json`, comparing newly recalculated archived results and frozen inputs against the pre-hardening baseline. This check fails on changed numbers or records, without changing expected paper values, tolerances, labels or scoring rules. For a completed full quickstart run, repeat it with `./ae.sh verify-preservation --results /results/<run-folder>`. Scientific provenance and fresh experimental outcomes remain separate evidence.
 

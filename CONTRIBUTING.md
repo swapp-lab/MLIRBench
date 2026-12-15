@@ -25,4 +25,4 @@ Current v1 dialect support is Linalg and Torch. New dialect support is intention
 
 ## Version and evidence policy
 
-The current development branch inherits the verified `v0.3.0rc6` scientific baseline. Its Python metadata may be hardened before the later `v1.0.0` freeze. Do **not** claim a new public release or badge before the corresponding code, container, archive, DOI and independent validation exist. Review [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
+The v1.0.1 preparation inherits the reviewer-fix baseline b5faa1c. Historical rc5/rc6 evidence remains separately identified. Do **not** claim a new public release or badge before the corresponding code, container, archive, DOI and independent validation exist. Review [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).

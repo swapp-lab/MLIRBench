@@ -1,133 +1,54 @@
-# MLIRBench: A Benchmark and Dataset for Compiler and Hardware-Aware Reasoning (v1.0.0)
+# MLIRBench: A Benchmark and Dataset for Compiler and Hardware-Aware Reasoning (v1.0.1)
 
-MLIRBench is a benchmark and dataset for evaluating
-compiler and hardware-aware reasoning in large language
-models. It provides execution-validated MLIR program pairs,
-archived model reasoning and judge records, reproducible
-evaluation workflows, and downstream learning experiments.
+This complete offline distribution contains the reviewer corrections based on [commit b5faa1c](https://github.com/swapp-lab/MLIRBench/commit/b5faa1c6c15a66129a5736f523524a90c83c4aae), versioned source, frozen scientific inputs, both CPU image variants, supplemental assets and validation evidence.
 
-This repository contains the v1.0.0 research implementation
-and artifact evaluation infrastructure accompanying the
-CGO 2027 paper.
+## Offline quickstart
 
-- **Paper:** [arXiv:2611.14881](https://arxiv.org/abs/2611.14881)
-- **Version:** 1.0.0
-- **Canonical repository:** `swapp-lab/MLIRBench`
-- **Benchmark:** 1,768 program pairs across Linalg and Torch
-- **Reasoning dataset:** 15,912 records from nine models
+Requirements: running Docker Engine/Desktop 29+ with containerd image storage, Git/Bash for source-based work, host Python 3.11 or 3.12, and at least 20 GB free disk. Windows users can use WSL2 with Docker integration. Internet is needed only to download the complete archive; the packaged experiment runs with networking disabled and needs no API keys.
 
-The release-specific validation reports establish the
-verification status of the exact distributed bytes.
-See [STATUS.md](STATUS.md) for scientific limitations
-and [GITHUB_DOWNLOAD.md](GITHUB_DOWNLOAD.md) for
-distribution instructions.
+Download these two files together from the new version of the existing Zenodo record:
 
-## Start here: complete offline distribution
-
-Prerequisites: Docker Engine 29+ with the containerd image store (Docker Desktop is supported), Python 3.10+ for host verification, Bash, and at least 20 GB free disk space. The container has Python 3.11 and all required tools; no host MLIR or Python package installation is required.
-
-Obtain these **two files together** from the approved v1.0.0 distribution location listed in [GITHUB_DOWNLOAD.md](GITHUB_DOWNLOAD.md):
-
-- `MLIRBench-CGO2027-AE-v1.0.0.tar.gz`
-- `MLIRBench-CGO2027-AE-v1.0.0.tar.gz.sha256`
+- `MLIRBench-CGO2027-AE-v1.0.1.tar.gz`
+- `MLIRBench-CGO2027-AE-v1.0.1.tar.gz.sha256`
 
 ```bash
-# In the directory containing both delivered files (macOS):
-shasum -a 256 -c MLIRBench-CGO2027-AE-v1.0.0.tar.gz.sha256
-# Linux alternative: sha256sum -c MLIRBench-CGO2027-AE-v1.0.0.tar.gz.sha256
-
-tar -xzf MLIRBench-CGO2027-AE-v1.0.0.tar.gz
-cd MLIRBench-CGO2027-AE-v1.0.0
+# macOS; on Linux use sha256sum -c instead.
+shasum -a 256 -c MLIRBench-CGO2027-AE-v1.0.1.tar.gz.sha256
+tar -xzf MLIRBench-CGO2027-AE-v1.0.1.tar.gz
+cd MLIRBench-CGO2027-AE-v1.0.1
 python3 -B release_tools/verify_distribution.py
-docker load -i docker/mlirbench-ae-v1.0.0-image.tar
-AE_IMAGE_SOURCE=local AE_IMAGE=ghcr.io/swapp-lab/mlirbench-ae:1.0.0 ./ae.sh quickstart
-```
-
-The distribution format is a plain gzip-compressed
-tar archive containing exactly one versioned top-level
-directory. The accompanying SHA-256 sidecar must match
-the actual downloaded archive bytes. GitHub-generated
-source archives are not substitutes for the complete
-offline distribution.
-
-The experiment container runs with networking disabled. No model keys, paid inference, GPU, institutional services, GitHub access or registry pull is needed after the complete archive is acquired. Each command starts one disposable reviewer container; no Compose stack or companion database is used.
-
-Output is written outside the artifact, under `../MLIRBench-AE-runs/quickstart-<timestamp>-<pid>/`. Open its `START_HERE.md`. To choose a different host folder, set `AE_OUTPUT_ROOT=/absolute/path/to/results`. Each run uses a new subdirectory and refuses to overwrite completed outputs. Repeat the same command for an independent second run.
-
-## Online reproduction
-
-The canonical v1.0.0 container reference is
-`ghcr.io/swapp-lab/mlirbench-ae:1.0.0`.
-
-Once the matching source and container are available
-through the approved release channels, run:
-
-```bash
+docker load -i docker/mlirbench-ae-v1.0.1-image.tar
+export AE_IMAGE_SOURCE=local
+export AE_IMAGE=ghcr.io/swapp-lab/mlirbench-ae:1.0.1
 ./ae.sh quickstart
 ```
 
-The launcher pulls the native architecture variant
-and verifies the runtime source fingerprint. Do not
-bypass a fingerprint mismatch. The source, container,
-release metadata and distributed archive must refer
-to the same audited v1.0.0 release.
+The launcher selects the Docker host architecture. A registry publication is not required for this offline route. Do not use an older image with this source. Source/image identity checks remain enabled.
 
-## Scientific scope
+The final `Read:` line identifies the generated `START_HERE.md`. Results default to `../MLIRBench-AE-runs/`; `AE_OUTPUT_ROOT` selects a different host folder. Each run uses a new output directory. See [ARTIFACT.md](ARTIFACT.md) for exact commands and report paths.
 
-Frozen inputs remain 1,768 program pairs (888 Linalg, 880 Torch), 15,912 saved reasoning records from nine models, and 15,907 judged records. The required quickstart verifies inputs, runs the supplied tests, replays all four archived stages, recomputes objective correctness and scores, compares paper tables, replays downstream saved-prediction metrics, checks archived compiler arithmetic and compiles/executes representative Linalg/Torch pairs.
+## Expected outcomes and scientific scope
 
-Historical engineering validation recorded 228
-passing tests. Release-specific reports establish the
-test count and results for the actual distributed
-version. Scientific verification includes 64
-preservation checks, 61 benchmark comparisons
-(40 exact and 21 within the unchanged 0.15/100 Table 4
-policy), 76 downstream comparisons, and repeated
-representative CPU execution checks. These expected
-results do not replace actual validation evidence.
+The full workflow runs 236 tests, verifies 64 preservation checks, accepts 61 paper comparisons (39 exact, 22 within the existing 0.15-point Table 4 policy), matches 76 downstream comparisons with 13 split checks, and freshly compiles/executes one Linalg and one Torch pair. Readiness is `OFFLINE_REPRODUCTION_READY` only when required gates pass. Reports retain broader scientific followups.
 
-Archived replay is not new LLM inference. Fresh CPU equality covers the tested shared-input suite, not universal semantic equivalence. Historical input provenance, semantic-label conflicts, GPU training/inference and the explicitly excluded judging ablation remain documented limitations.
+Published input files remain 1,768 pairs, 15,912 reasoning records and 15,907 judge observations. The missing-prediction correction affects one gpt-oss hard-label result; all other model summaries and downstream metric tables are unchanged. See [release/scoring-correction.json](release/scoring-correction.json) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-The corrected optional catalog excludes unused Linalg `L2_R2`; frozen records retain their original provenance. Optional mutation preflight and actual request defaults now both use `gpt-5.5`; judge defaults remain `gpt-5.4-mini`. Network-intercepted SDK tests can verify configuration, not paid provider access or availability. Gemini execution assistance is not implemented by the deterministic CPU stage. No new model observations were generated.
+Archived replay recomputes results from saved responses and ratings; it is not fresh paid inference, training, a full-corpus compiler rerun or proof of semantic equivalence. Historical label provenance and documented conflicts remain scientific limitations. [STATUS.md](STATUS.md) and [FINAL_VALIDATION_REPORT.md](FINAL_VALIDATION_REPORT.md) distinguish current package tests, previous independent ARM64 reviewer-fix reproduction, native/emulated CPU coverage, and historical CI evidence.
 
-## Contents and verification
+## Contents and integrity
 
-The complete offline distribution is designed
-to include the versioned source, scientific bundles,
-exported two-platform container image, supplemental
-experiment assets and validation evidence.
+`MANIFEST.sha256` covers every regular file except itself. The scientific/source manifests, frozen input checks, image inventory and outer archive checksum pin the distributed bytes. The bundled image contains both AMD64 and ARM64 variants. `assets/nova/` preserves the original 914-entry supplemental inventory. `evidence/label-review/` and `evidence/native-ci/` retain historical evidence with its original identities; newer evidence is under `evidence/v1.0.1/`.
 
-The previously assembled candidate contained 914
-verified Nova asset entries, including eleven adapter
-models. The final distribution inventory records the
-actual included assets, subject to redistribution
-authorization. Historical rc5 and rc6 evidence remains
-separate from v1.0.0 release-specific evidence.
+The implementation is [Apache-2.0](LICENSE); author-licensed benchmark data is [CC BY 4.0](DATA_LICENSE.md). Supplemental adapters retain [their notice](ADAPTER_LICENSE.md) and [model card](MODEL_CARD.md). Qwen base weights/tokenizer are external and not included. Third-party terms remain applicable.
 
-`MANIFEST.sha256` covers every regular file except itself, including the image. `release/scientific-reference.sha256` pins protected scientific source/data; `release/scientific-files.sha256` covers distributed source implementation. `docker/image-inventory.json` records actual image identities. No `.git`, caches, AppleDouble metadata, virtual environments or credential files belong in the package.
+## Additional documentation
 
-- [ARTIFACT.md](ARTIFACT.md): stages, compiler checks and optional live experiments.
-- [REPRODUCIBILITY.md](REPRODUCIBILITY.md): result-to-command mapping and scope.
-- [PROVENANCE.md](PROVENANCE.md): repair decisions and preservation.
-- [FINAL_VALIDATION_REPORT.md](FINAL_VALIDATION_REPORT.md): historical validation evidence.
-- [STRUCTURE.md](STRUCTURE.md): package layout.
-- [GITHUB_DOWNLOAD.md](GITHUB_DOWNLOAD.md), [ZENODO.md](ZENODO.md): transport/publication instructions.
-- [docs/live-configuration.md](docs/live-configuration.md): optional live configuration.
+- [ARTIFACT.md](ARTIFACT.md): common tasks, stages and output paths.
+- [REPRODUCIBILITY.md](REPRODUCIBILITY.md): experiment-to-command map.
+- [PROVENANCE.md](PROVENANCE.md): historical provenance and versioned changes.
+- [GITHUB_DOWNLOAD.md](GITHUB_DOWNLOAD.md): offline versus source downloads.
+- [ZENODO.md](ZENODO.md): publish this as a new version of the existing record.
+- [STRUCTURE.md](STRUCTURE.md): archive layout.
+- [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md): validation scope.
 
-## License and model checkpoints
-
-The MLIRBench implementation is released under the [Apache License 2.0](LICENSE). The MLIRBench benchmark dataset is released under [CC BY 4.0](DATA_LICENSE.md).
-
-The downstream experiments use eleven MLIRBench
-LoRA adapters. Their separate license notice is
-[Apache-2.0](ADAPTER_LICENSE.md); inclusion in a public
-distribution is subject to documented redistribution
-authorization. See the [model card](MODEL_CARD.md)
-for the adapter inventory and intended use.
-
-The Qwen2.5-Coder-14B-Instruct base weights and
-tokenizer are not distributed with MLIRBench.
-Third-party materials remain subject to their
-respective terms.
-
-Please cite the [MLIRBench paper](https://arxiv.org/abs/2611.14881) when using this work. See [CITATION.cff](CITATION.cff).
+Previous version: https://doi.org/10.5281/zenodo.24597202. Version series: https://doi.org/10.5281/zenodo.24309674. No new DOI or public container tag is asserted before publication.
